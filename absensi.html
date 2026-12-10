@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Absensi Pegawai</title>
+<meta name="claude:search" content="Aplikasi absensi pegawai berbasis web untuk HP, bahasa Indonesia, bisa offline. Pegawai absen masuk/pulang/lembur dengan lingkaran GPS, ajukan izin, lihat kalender; admin merekap potongan gaji. Mirip aplikasi presensi kantor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--pr:#1f4e79;--ac:#e8a317;--ok:#1d9a50;--bad:#cf3f3f;--bg:#eef1f4;--cd:#fff;--tx:#1d2733;--mu:#667585;--ln:#d5dce3;--pk:#f9d9d9;--yl:#fbe9b8;--gr:#d3eddd;--bl:#d2e2f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--cd:#1b242d;--tx:#e6ebf0;--mu:#97a5b3;--ln:#2e3b47;--pk:#5a2a2a;--yl:#5d4a14;--gr:#17482c;--bl:#1f3f5f;--pr:#5a95cc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--cd:#1b242d;--tx:#e6ebf0;--mu:#97a5b3;--ln:#2e3b47;--pk:#5a2a2a;--yl:#5d4a14;--gr:#17482c;--bl:#1f3f5f;--pr:#5a95cc;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Plus Jakarta Sans",system-ui,sans-serif}
+#app{max-width:460px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:18px 0 8px}h3{font-size:15px;margin:14px 0 6px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:80px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--pr);color:#fff;font-weight:600}
+button.s{background:var(--cd);color:var(--pr);border:1px solid var(--pr)}
+button.bk{background:none;color:var(--pr);padding:6px 0}
+button.w{width:100%;margin-top:12px}
+button.ac{background:var(--ac);color:#222}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.msg{display:none;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}
+.msg.ok{display:block;background:var(--gr)}.msg.er{display:block;background:var(--pk)}.msg.in{display:block;background:var(--yl)}
+.mu{color:var(--mu);font-size:13px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{padding:18px 8px;background:var(--cd);color:var(--tx);border:1px solid var(--ln)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;background:var(--cd);color:var(--pr);border:1px solid var(--pr)}.tabs button.on{background:var(--pr);color:#fff}
+.ringw{display:flex;justify-content:center;margin:14px 0}
+.ring{padding:10px;border-radius:50%;border:4px solid var(--ln)}
+.circ{width:190px;height:190px;border-radius:50%;font-size:20px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
+.circ.g{background:var(--ok)}.circ.r{background:var(--bad)}.circ.n{background:#8a96a2}.circ:disabled{cursor:not-allowed;opacity:.9}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:12px;color:var(--mu)}
+.cal button{background:none;color:var(--tx);padding:9px 0;border-radius:8px;border:2px solid transparent;font-weight:600}
+.cal .rd{color:var(--bad)}.cal .dh{background:var(--gr)}.cal .dk{background:var(--yl)}.cal .dl{background:var(--bl)}.cal .da{background:var(--pk)}.cal .td{border-color:var(--pr)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.li{padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.sc{overflow-x:auto}table{border-collapse:collapse;font-size:12px;white-space:nowrap;width:100%}
+td,th{border:1px solid var(--ln);padding:5px 7px;text-align:right}th{background:var(--pr);color:#fff}td:first-child,th:first-child{text-align:left}
+tr.t td{font-weight:800}.fl{color:var(--bad);font-weight:600;font-size:13px}
+</style></head><body><main id="app"></main>
+<script>
+var HOL="2026-01-01 Tahun Baru Masehi\n2026-01-16 Isra Mikraj\n2026-02-17 Tahun Baru Imlek\n2026-03-19 Hari Suci Nyepi\n2026-03-20 Idul Fitri\n2026-03-21 Idul Fitri\n2026-04-03 Wafat Yesus Kristus\n2026-04-05 Kebangkitan Yesus Kristus\n2026-05-01 Hari Buruh\n2026-05-14 Kenaikan Yesus Kristus\n2026-05-27 Idul Adha\n2026-05-31 Hari Raya Waisak\n2026-06-01 Hari Lahir Pancasila\n2026-06-16 Tahun Baru Islam\n2026-08-17 Hari Kemerdekaan RI\n2026-08-25 Maulid Nabi\n2026-12-25 Hari Natal";
+var $=function(i){return document.getElementById(i)},M={};
+function ld(k,d){try{var v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in M?M[k]:d}
+function sv(k,v){M[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rmv(k){delete M[k];try{localStorage.removeItem(k)}catch(e){}}
+var DEF={lat:'',lng:'',rad:100,masuk:'07:00',pulang:'16:00',pin:'1234',gaji:5000000,hol:HOL};
+var CFG=Object.assign({},DEF,ld('cfg',{})),A=ld('acct',null),S={v:A?'login':'reg',tab:'h',gps:'',pos:null,adm:false,rel:false,sel:'',cm:null,in:false},RK=[];
+var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],LB={in:'Masuk',out:'Pulang',os:'Mulai lembur',oe:'Selesai lembur'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dayOf(t){return ymd(new Date(t))}
+function hm(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function hmn(t){var d=new Date(t);return d.getHours()*60+d.getMinutes()}
+function mins(t){var p=String(t).split(':');return +p[0]*60+ +p[1]}
+function rp(n){return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function dur(ms){var m=Math.round(ms/60000);return Math.floor(m/60)+' j '+m%60+' m'}
+function msg(t,k){var e=$('msg');if(e){e.className='msg '+(k||'in');e.textContent=t}}
+function uid(){var a='';try{var u=new Uint8Array(12);crypto.getRandomValues(u);u.forEach(function(x){a+=pad(x.toString(16))})}catch(e){for(var i=0;i<24;i++)a+=Math.floor(Math.random()*16).toString(16)}return a}
+function holMap(){var o={};String(CFG.hol).split('\n').forEach(function(l){var m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);if(m)o[m[1]]=m[2]||'Libur'});return o}
+function st(a,ds){var H=holMap(),dow=new Date(ds+'T00:00:00').getDay(),we=dow==0||dow==6,hol=H[ds]||null,work=!we&&!hol,T=ymd(new Date());
+var rs=(a.r||[]).filter(function(r){return dayOf(r.ts)==ds}),ins=rs.filter(function(r){return r.t=='in'}).map(function(r){return r.ts}),outs=rs.filter(function(r){return r.t=='out'}).map(function(r){return r.ts});
+var tin=ins.length?Math.min.apply(0,ins):0,tout=outs.length?Math.max.apply(0,outs):0,lv=(a.l||[]).find(function(l){return ds>=l.s&&ds<=l.e})||null,had=!!(tin||tout),past=ds<T;
+var late=!!tin&&hmn(tin)>mins(CFG.masuk),early=!!tout&&hmn(tout)<mins(CFG.pulang),noIn=!tin&&!!tout,noOut=!!tin&&!tout&&past,alpa=work&&!lv&&!had&&past;
+var cut=lv?0:alpa?5:(work&&had)?(late?1:0)+(noIn?1:0)+(noOut?1:0):0;
+return{ds:ds,we:we,hol:hol,work:work,lv:lv,tin:tin,tout:tout,had:had,late:late,early:early,noIn:noIn,noOut:noOut,alpa:alpa,cut:cut}}
+function hav(a,b,c,d){var r=function(x){return x*Math.PI/180},x=r(c-a),y=r(d-b),q=Math.pow(Math.sin(x/2),2)+Math.cos(r(a))*Math.cos(r(c))*Math.pow(Math.sin(y/2),2);return 2*6371000*Math.asin(Math.sqrt(q))}
+function dist(){if(!S.pos||CFG.lat===''||CFG.lng==='')return null;return Math.round(hav(S.pos.lat,S.pos.lng,+CFG.lat,+CFG.lng))}
+function getLoc(){S.gps='load';R();if(!navigator.geolocation){S.gps='err';R();return}
+navigator.geolocation.getCurrentPosition(function(p){S.pos={lat:p.coords.latitude,lng:p.coords.longitude};S.gps='ok';if(S.v=='att')R()},function(){S.gps='err';if(S.v=='att')R()},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}
+function go(v){S.v=v;if(v=='att')getLoc();else R();window.scrollTo(0,0)}
+function bk(){S.adm=false;S.rel=false;go(A&&S.in?'home':A?'login':'reg')}
+function hd(t,b){return '<div class="hd">'+(b?'<button class="bk" onclick="'+b+'">‹ Kembali</button>':'')+'<h1>'+t+'</h1></div>'}
+function R(){var v=S.v,h=v=='reg'?Vreg():v=='login'?Vlogin():v=='home'?Vhome():v=='att'?Vatt():v=='leave'?Vleave():v=='cal'?Vcal():v=='send'?Vsend():Vadmin();$('app').innerHTML='<div id="msg" class="msg" role="status"></div>'+h}
+function Vreg(){return hd('Daftar Pegawai')+'<div class="card"><label for="rn">Nama lengkap</label><input id="rn" autocomplete="name"><label for="rc">Email atau no. HP</label><input id="rc"><label for="rp">PIN (4–6 angka)</label><input id="rp" type="password" inputmode="numeric" maxlength="6"><button class="w" onclick="doReg()">Daftar</button><button class="s w" onclick="S.in=false;go(\'admin\')">Menu Admin</button><p class="mu">Satu akun hanya untuk satu perangkat.</p></div>'}
+function doReg(){var n=$('rn').value.trim(),c=$('rc').value.trim(),p=$('rp').value.trim();
+if(!n||!c)return msg('Nama dan email/no. HP wajib diisi.','er');if(!/^\d{4,6}$/.test(p))return msg('PIN harus 4–6 angka.','er');
+A={n:n,c:c,p:p,d:uid(),r:[],l:[]};sv('acct',A);S.in=true;go('home')}
+function Vlogin(){return hd('Masuk')+'<div class="card"><label for="lc">Email atau no. HP</label><input id="lc"><label for="lp">PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="6"><button class="w" onclick="doLogin()">Masuk</button><button class="s w" onclick="S.in=false;go(\'admin\')">Lupa PIN? Buka Menu Admin</button></div>'}
+function doLogin(){var c=$('lc').value.trim().toLowerCase(),p=$('lp').value.trim();
+if(c!=A.c.toLowerCase())return msg('Perangkat ini terkunci untuk akun lain','er');if(p!=A.p)return msg('PIN salah','er');S.in=true;go('home')}
+function Vhome(){var T=ymd(new Date()),s=st(A,T),t;
+if(s.lv)t=s.lv.k;else if(s.tin)t='Masuk jam '+hm(s.tin)+(s.late?' (terlambat)':'')+(s.tout?' · Pulang jam '+hm(s.tout):'');else if(s.tout)t='Pulang jam '+hm(s.tout);else t='Belum absen';
+return hd('Beranda')+'<div class="card"><div class="mu">Halo,</div><h2 style="margin:0">'+esc(A.n)+'</h2><p style="margin:8px 0 0"><b>Hari ini:</b> '+esc(t)+'</p></div><div class="menu"><button onclick="S.tab=\'h\';go(\'att\')">📍 Kehadiran</button><button onclick="go(\'leave\')">📝 Izin / Sakit / Cuti</button><button onclick="S.cm=null;go(\'cal\')">🗓️ Kalender</button><button onclick="go(\'send\')">📤 Kirim ke Admin</button><button onclick="go(\'admin\')">⚙️ Menu Admin</button></div>'}
+function oOpen(){var rs=A.r.slice().sort(function(a,b){return a.ts-b.ts}),os=null,oe=null;rs.forEach(function(r){if(r.t=='os')os=r;if(r.t=='oe')oe=r});return os&&(!oe||os.ts>oe.ts)?os:null}
+function Vatt(){var T=ymd(new Date()),s=st(A,T),d=dist(),ok=d!==null&&d<=+CFG.rad,info,op=oOpen(),lab,dis=!ok||!!s.lv;
+if(CFG.lat==='')info='Titik kantor belum diatur oleh admin.';else if(S.gps=='load')info='Membaca lokasi…';else if(S.gps=='err'||d===null)info='Lokasi tidak bisa dibaca. Nyalakan GPS dan izinkan akses lokasi.';else info=ok?'Di dalam area kantor: '+d+' m':'Di luar area kantor: '+d+' m, batas '+CFG.rad+' m';
+if(S.tab=='h'){lab=!s.tin?'MASUK':!s.tout?'PULANG':'SELESAI';if(s.tin&&s.tout)dis=true}else lab=op?'SELESAI LEMBUR':'MULAI LEMBUR';
+if(s.lv)lab='Sedang '+esc(s.lv.k);
+var cls=dis&&!ok?'r':dis?'n':'g';if(d===null||S.gps=='load')cls='n';
+var h=hd('Kehadiran','go(\'home\')')+'<div class="tabs"><button class="'+(S.tab=='h'?'on':'')+'" onclick="S.tab=\'h\';R()">Harian</button><button class="'+(S.tab=='o'?'on':'')+'" onclick="S.tab=\'o\';R()">Lembur</button></div>';
+h+='<div class="ringw"><div class="ring" style="border-color:'+(cls=='g'?'var(--ok)':cls=='r'?'var(--bad)':'var(--ln)')+'"><button class="circ '+cls+'" '+(dis?'disabled':'')+' onclick="absen()">'+lab+'</button></div></div><p style="text-align:center;font-weight:600" class="'+(cls=='r'?'fl':'')+'">'+esc(info)+'</p><div style="text-align:center"><button class="s" onclick="getLoc()">Perbarui lokasi</button></div>';
+if(S.tab=='o')h+='<div class="card" style="margin-top:12px"><label for="ur">Uraian pekerjaan lembur</label><textarea id="ur"></textarea></div>'+A.r.filter(function(r){return r.t=='oe'&&dayOf(r.ts)==T}).map(function(r){return '<div class="li">Lembur selesai '+hm(r.ts)+' · '+dur(r.du||0)+'<br><span class="mu">'+esc(r.n)+'</span></div>'}).join('');
+else if(s.tin||s.tout)h+='<div class="card" style="margin-top:12px">Masuk: '+(s.tin?hm(s.tin):'-')+(s.late?' (terlambat)':'')+'<br>Pulang: '+(s.tout?hm(s.tout):'-')+(s.early?' (pulang cepat)':'')+'</div>';
+return h}
+function absen(){var T=ymd(new Date()),s=st(A,T),d=dist();if(s.lv)return msg('Hari ini sudah diajukan '+s.lv.k+'.','er');if(d===null||d>+CFG.rad)return msg('Anda di luar area kantor.','er');var now=Date.now(),t,m;
+if(S.tab=='h'){if(s.tin&&s.tout)return;t=s.tin?'out':'in';A.r.push({t:t,ts:now,d:d});m=t=='in'?'Absen masuk tercatat jam '+hm(now)+(hmn(now)>mins(CFG.masuk)?' (terlambat)':''):'Absen pulang tercatat jam '+hm(now)+(hmn(now)<mins(CFG.pulang)?' (pulang cepat)':'')}
+else{var op=oOpen(),u=$('ur').value.trim();if(op){if(!u)return msg('Isi uraian pekerjaan lembur dulu.','er');A.r.push({t:'oe',ts:now,d:d,n:u,du:now-op.ts});m='Lembur selesai · '+dur(now-op.ts)}else{A.r.push({t:'os',ts:now,d:d});m='Lembur dimulai jam '+hm(now)}}
+sv('acct',A);R();msg(m,'ok')}
+function Vleave(){return hd('Izin / Sakit / Cuti','go(\'home\')')+'<div class="card"><label for="lk">Jenis</label><select id="lk"><option>Izin</option><option>Sakit</option><option>Cuti</option></select><label for="ls">Tanggal mulai</label><input id="ls" type="date"><label for="le">Tanggal selesai</label><input id="le" type="date"><label for="ln">Keterangan</label><textarea id="ln"></textarea><button class="w" onclick="doLeave()">Ajukan</button></div>'}
+function doLeave(){var s=$('ls').value,e=$('le').value||s;if(!s)return msg('Tanggal mulai wajib diisi.','er');if(e<s)return msg('Tanggal selesai tidak boleh sebelum tanggal mulai.','er');
+A.l.push({k:$('lk').value,s:s,e:e,n:$('ln').value.trim(),ts:Date.now()});sv('acct',A);msg('Pengajuan '+$('lk').value+' tersimpan.','ok')}
+function Vcal(){var n=new Date();if(!S.cm)S.cm={y:n.getFullYear(),m:n.getMonth()};var y=S.cm.y,m=S.cm.m,T=ymd(n),off=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+var h=hd('Kalender','go(\'home\')')+'<div class="card"><div class="nav"><button class="s" onclick="cmv(-1)" aria-label="Bulan sebelumnya">‹</button><b>'+BLN[m]+' '+y+'</b><button class="s" onclick="cmv(1)" aria-label="Bulan berikutnya">›</button></div><div class="cal">';
+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(function(x){h+='<b>'+x+'</b>'});for(var i=0;i<off;i++)h+='<span></span>';
+for(var d=1;d<=nd;d++){var ds=y+'-'+pad(m+1)+'-'+pad(d),s=st(A,ds),c=s.lv?'dl':s.had?((s.late||s.noIn||s.noOut)?'dk':'dh'):s.alpa?'da':'';if(s.hol||s.we)c+=' rd';if(ds==T)c+=' td';h+='<button class="'+c+'" onclick="S.sel=\''+ds+'\';R()">'+d+'</button>'}
+h+='</div><p class="mu">Merah: libur/akhir pekan · Hijau: hadir · Kuning: hadir dengan catatan · Biru: izin/sakit/cuti · Merah muda: alpa</p></div>';
+if(S.sel){var q=st(A,S.sel),nt=[];if(q.hol)nt.push('Libur: '+q.hol);else if(q.we)nt.push('Akhir pekan');if(q.lv)nt.push(q.lv.k+(q.lv.n?' – '+q.lv.n:''));if(q.late)nt.push('Terlambat');if(q.noIn)nt.push('Tidak absen datang');if(q.noOut)nt.push('Tidak absen pulang');if(q.early)nt.push('Pulang cepat');if(q.alpa)nt.push('Alpa');
+h+='<div class="card"><b>'+esc(S.sel)+'</b><br>Masuk: '+(q.tin?hm(q.tin):'-')+' · Pulang: '+(q.tout?hm(q.tout):'-')+'<br>Catatan: '+esc(nt.join(', ')||'-')+'<br>Potongan: '+q.cut+'% ('+rp(CFG.gaji*q.cut/100)+')</div>'}
+var it=A.r.map(function(r){return{ts:r.ts,x:LB[r.t]+' · '+dayOf(r.ts)+' '+hm(r.ts)+' · '+r.d+' m'+(r.n?' · '+esc(r.n):'')}}).concat(A.l.map(function(l){return{ts:l.ts||0,x:l.k+' · '+l.s+' s/d '+l.e+(l.n?' · '+esc(l.n):'')}})).sort(function(a,b){return b.ts-a.ts});
+return h+'<h2>Riwayat</h2>'+(it.map(function(i){return '<div class="li">'+i.x+'</div>'}).join('')||'<p class="mu">Belum ada catatan.</p>')}
+function cmv(k){var d=new Date(S.cm.y,S.cm.m+k,1);S.cm={y:d.getFullYear(),m:d.getMonth()};R()}
+function enc(a){return btoa(unescape(encodeURIComponent(JSON.stringify({n:a.n,c:a.c,d:a.d,r:a.r,l:a.l}))))}
+function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function cp(t,id){function f(){var e=$(id);if(e){e.select();try{document.execCommand('copy');msg('Tersalin.','ok')}catch(x){msg('Salin manual dari kotak teks.','in')}}}
+try{navigator.clipboard.writeText(t).then(function(){msg('Tersalin.','ok')},f)}catch(e){f()}}
+function Vsend(){return hd('Kirim ke Admin','go(\'home\')')+'<div class="card"><p class="mu">Salin kode ini lalu kirim ke admin lewat WhatsApp.</p><textarea id="kd" readonly style="min-height:140px">'+esc(enc(A))+'</textarea><button class="w" onclick="cp($(\'kd\').value,\'kd\')">Salin kode</button></div>'}
+function Vadmin(){var b=hd('Menu Admin','bk()');if(!S.adm)return b+'<div class="card"><label for="ap">PIN admin</label><input id="ap" type="password" inputmode="numeric"><button class="w" onclick="doAdm()">Buka</button></div>';
+return b+'<div class="card"><h3 style="margin-top:0">Pengaturan</h3><label for="a1">Latitude kantor</label><input id="a1" value="'+esc(CFG.lat)+'"><label for="a2">Longitude kantor</label><input id="a2" value="'+esc(CFG.lng)+'"><button class="s w" onclick="myLoc()">Pakai lokasi saya sekarang</button><label for="a3">Radius (meter)</label><input id="a3" type="number" value="'+esc(CFG.rad)+'"><label for="a4">Jam masuk</label><input id="a4" type="time" value="'+esc(CFG.masuk)+'"><label for="a5">Jam pulang</label><input id="a5" type="time" value="'+esc(CFG.pulang)+'"><label for="a6">PIN admin baru (kosongkan jika tetap)</label><input id="a6" type="password"><label for="a7">Gaji utuh (Rp)</label><input id="a7" type="number" value="'+esc(CFG.gaji)+'"><label for="a8">Hari libur (YYYY-MM-DD Nama, satu per baris)</label><textarea id="a8" style="min-height:160px">'+esc(CFG.hol)+'</textarea><button class="w" onclick="saveCfg()">Simpan pengaturan</button></div>'
++'<div class="card"><h3 style="margin-top:0">Rekap</h3><label for="rk">Tempel kode pegawai (satu per baris)</label><textarea id="rk" style="min-height:120px"></textarea><label for="rb">Bulan</label><input id="rb" type="month" value="'+ymd(new Date()).slice(0,7)+'"><button class="w" onclick="doRek()">Tampilkan rekap</button></div><div id="out"></div>'
++(A?'<div class="card"><button class="ac w" onclick="doRel()">'+(S.rel?'Yakin? Tekan lagi untuk menghapus akun':'Lepas akun dari perangkat ini')+'</button></div>':'')}
+function doAdm(){if($('ap').value!=CFG.pin)return msg('PIN admin salah.','er');S.adm=true;R()}
+function myLoc(){if(!navigator.geolocation)return msg('Lokasi tidak bisa dibaca.','er');msg('Membaca lokasi…');navigator.geolocation.getCurrentPosition(function(p){$('a1').value=p.coords.latitude.toFixed(6);$('a2').value=p.coords.longitude.toFixed(6);msg('Lokasi terisi. Tekan Simpan.','ok')},function(){msg('Lokasi tidak bisa dibaca. Nyalakan GPS dan izinkan akses lokasi.','er')},{enableHighAccuracy:true,timeout:15000})}
+function saveCfg(){var p=$('a6').value.trim();CFG={lat:$('a1').value.trim(),lng:$('a2').value.trim(),rad:+$('a3').value||100,masuk:$('a4').value||'07:00',pulang:$('a5').value||'16:00',pin:p||CFG.pin,gaji:+$('a7').value||0,hol:$('a8').value};sv('cfg',CFG);msg('Pengaturan tersimpan.','ok')}
+function doRel(){if(!S.rel){S.rel=true;R();return}rmv('acct');A=null;S.rel=false;S.adm=false;S.in=false;S.pos=null;go('reg')}
+function rk(a,y,m){var n=new Date(y,m,0).getDate(),W=[],w=null;
+for(var d=1;d<=n;d++){var ds=y+'-'+pad(m)+'-'+pad(d),dow=new Date(y,m-1,d).getDay();if(!w||dow==1){w={a:d,b:d,wd:0,h:0,al:0,lt:0,ni:0,no:0,lv:0,p:0};W.push(w)}w.b=d;var s=st(a,ds);
+if(s.work){w.wd++;if(s.lv)w.lv++;else if(s.had){w.h++;w.lt+=s.late?1:0;w.ni+=s.noIn?1:0;w.no+=s.noOut?1:0}else if(s.alpa)w.al++;w.p+=s.cut}}
+var t={wd:0,h:0,al:0,lt:0,ni:0,no:0,lv:0,p:0};W.forEach(function(x){for(var k in t)t[k]+=x[k]});W.push(t);return W}
+var COL=['Periode','Hari kerja','Hadir','Alpa','Terlambat','Tdk absen datang','Tdk absen pulang','Izin/Sakit/Cuti','Potongan %','Potongan (Rp)','Gaji diterima'];
+function cells(w,lab,raw){var p=Math.min(100,w.p),pot=CFG.gaji*p/100;return[lab,w.wd,w.h,w.al,w.lt,w.ni,w.no,w.lv,p+'%',raw?Math.round(pot):rp(pot),raw?Math.round(CFG.gaji-pot):rp(CFG.gaji-pot)]}
+function doRek(){var ls=$('rk').value.split('\n').map(function(x){return x.trim()}).filter(Boolean),bm=$('rb').value.split('-'),y=+bm[0],m=+bm[1],G={},bad=[];
+if(!y||!m)return msg('Pilih bulan.','er');
+ls.forEach(function(l,i){try{var o=dec(l),k=String(o.c||o.n).toLowerCase().trim(),g=G[k]||(G[k]={n:o.n,ds:{},r:[],l:[],seen:{}});g.ds[o.d]=1;(o.r||[]).forEach(function(r){var q=r.t+r.ts;if(!g.seen[q]){g.seen[q]=1;g.r.push(r)}});(o.l||[]).forEach(function(x){var q='L'+x.k+x.s+x.e;if(!g.seen[q]){g.seen[q]=1;g.l.push(x)}})}catch(e){bad.push(i+1)}});
+var h='',csv=[['Pegawai'].concat(COL).join(';')];RK=csv;
+Object.keys(G).forEach(function(k){var g=G[k],W=rk(g,y,m),multi=Object.keys(g.ds).length>1;
+h+='<h3>'+esc(g.n)+'</h3>'+(multi?'<div class="fl">(akun dipakai di lebih dari 1 perangkat)</div>':'')+'<div class="sc"><table><tr>'+COL.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>';
+W.forEach(function(w,i){var last=i==W.length-1,lab=last?'Total bulan':'Minggu '+(i+1)+' ('+w.a+'–'+w.b+')';h+='<tr'+(last?' class="t"':'')+'>'+cells(w,lab).map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>';csv.push([g.n+(multi?' (akun dipakai di lebih dari 1 perangkat)':'')].concat(cells(w,lab,true)).join(';'))});h+='</table></div>'});
+if(bad.length)h='<div class="msg er" style="display:block">Baris tidak valid: '+bad.join(', ')+'</div>'+h;
+if(!Object.keys(G).length)h+='<p class="mu">Belum ada kode yang valid.</p>';else h+='<textarea id="csv" readonly style="min-height:100px;margin-top:10px">'+esc(csv.join('\n'))+'</textarea><button class="w" onclick="cp(RK.join(\'\\n\'),\'csv\')">Salin CSV untuk Excel</button>';
+$('out').innerHTML='<div class="card">'+h+'</div>'}
+R();
+</script></body></html>
